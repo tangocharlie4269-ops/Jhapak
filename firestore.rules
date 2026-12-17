@@ -1,0 +1,243 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+             id.size() >= 1 &&
+             id.size() <= 128 &&
+             id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidDriverProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.driverName is string &&
+             data.driverName.size() >= 1 &&
+             data.driverName.size() <= 80 &&
+             data.mobileNumber is string &&
+             data.mobileNumber.size() <= 20 &&
+             data.vehicleRegNumber is string &&
+             data.vehicleRegNumber.size() <= 24 &&
+             data.vehicleType in ['AUTO_RICKSHAW', 'ELECTRIC_AUTO', 'CNG_AUTO'] &&
+             data.platformPreference in ['BOTH', 'OLA', 'UBER'] &&
+             data.assistantActive is bool &&
+             data.onlineStatus is bool;
+    }
+
+    function isValidAutoAcceptSettings(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.autoAcceptEnabled is bool &&
+             data.minimumFare is number &&
+             data.minimumFare >= 0 &&
+             data.minimumFare <= 50000 &&
+             data.maxPickupDistanceKm is number &&
+             data.maxPickupDistanceKm >= 0.1 &&
+             data.maxPickupDistanceKm <= 100 &&
+             data.minEarningsPerKm is number &&
+             data.minEarningsPerKm >= 0 &&
+             data.minEarningsPerKm <= 500 &&
+             data.preferredAreas is list &&
+             data.preferredAreas.size() <= 15 &&
+             (data.preferredAreas.size() == 0 || data.preferredAreas[0] is string) &&
+             data.workStartHour is int &&
+             data.workStartHour >= 0 &&
+             data.workStartHour <= 23 &&
+             data.workStartMinute is int &&
+             data.workStartMinute >= 0 &&
+             data.workStartMinute <= 59 &&
+             data.workEndHour is int &&
+             data.workEndHour >= 0 &&
+             data.workEndHour <= 23 &&
+             data.workEndMinute is int &&
+             data.workEndMinute >= 0 &&
+             data.workEndMinute <= 59 &&
+             data.platformFilter in ['BOTH', 'OLA', 'UBER'] &&
+             data.minTripDistanceKm is number &&
+             data.minTripDistanceKm >= 0 &&
+             data.minTripDistanceKm <= 200 &&
+             data.avoidShortTrips is bool &&
+             data.voiceAlertsEnabled is bool;
+    }
+
+    function isValidRideRecord(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.platform in ['OLA', 'UBER', 'OTHER'] &&
+             data.pickupLocation is string &&
+             data.pickupLocation.size() >= 1 &&
+             data.pickupLocation.size() <= 160 &&
+             data.destination is string &&
+             data.destination.size() >= 1 &&
+             data.destination.size() <= 160 &&
+             data.estimatedFare is number &&
+             data.estimatedFare >= 0 &&
+             data.estimatedFare <= 100000 &&
+             data.pickupDistanceKm is number &&
+             data.pickupDistanceKm >= 0 &&
+             data.pickupDistanceKm <= 200 &&
+             data.tripDistanceKm is number &&
+             data.tripDistanceKm >= 0.1 &&
+             data.tripDistanceKm <= 500 &&
+             data.earningsPerKm is number &&
+             data.earningsPerKm >= 0 &&
+             data.earningsPerKm <= 10000 &&
+             data.recommended is bool &&
+             data.recommendationReason is string &&
+             data.recommendationReason.size() <= 240 &&
+             data.decision in ['ACCEPTED', 'REJECTED'] &&
+             data.decisionSource in ['MANUAL', 'AUTHORISED_API', 'NOTIFICATION_ASSIST'] &&
+             data.rideTimestampMs is int &&
+             data.rideTimestampMs > 0;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'driverName', 'mobileNumber', 'vehicleRegNumber',
+                         'vehicleType', 'platformPreference', 'assistantActive',
+                         'onlineStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'driverName', 'mobileNumber', 'vehicleRegNumber',
+                         'vehicleType', 'platformPreference', 'assistantActive',
+                         'onlineStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidDriverProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       isValidDriverProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'driverName', 'mobileNumber', 'vehicleRegNumber',
+                         'vehicleType', 'platformPreference', 'assistantActive',
+                         'onlineStatus', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+
+      match /settings/{settingId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(settingId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         settingId == 'preferences' &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'autoAcceptEnabled', 'minimumFare', 'maxPickupDistanceKm',
+                           'minEarningsPerKm', 'preferredAreas', 'workStartHour', 'workStartMinute',
+                           'workEndHour', 'workEndMinute', 'platformFilter', 'minTripDistanceKm',
+                           'avoidShortTrips', 'voiceAlertsEnabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'autoAcceptEnabled', 'minimumFare', 'maxPickupDistanceKm',
+                           'minEarningsPerKm', 'preferredAreas', 'workStartHour', 'workStartMinute',
+                           'workEndHour', 'workEndMinute', 'platformFilter', 'minTripDistanceKm',
+                           'avoidShortTrips', 'voiceAlertsEnabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidAutoAcceptSettings(incoming());
+
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         settingId == 'preferences' &&
+                         isValidAutoAcceptSettings(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'autoAcceptEnabled', 'minimumFare', 'maxPickupDistanceKm',
+                           'minEarningsPerKm', 'preferredAreas', 'workStartHour', 'workStartMinute',
+                           'workEndHour', 'workEndMinute', 'platformFilter', 'minTripDistanceKm',
+                           'avoidShortTrips', 'voiceAlertsEnabled', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(settingId);
+      }
+
+      match /rides/{rideId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(rideId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(rideId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'platform', 'pickupLocation', 'destination',
+                           'estimatedFare', 'pickupDistanceKm', 'tripDistanceKm',
+                           'earningsPerKm', 'recommended', 'recommendationReason',
+                           'decision', 'decisionSource', 'rideTimestampMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'platform', 'pickupLocation', 'destination',
+                           'estimatedFare', 'pickupDistanceKm', 'tripDistanceKm',
+                           'earningsPerKm', 'recommended', 'recommendationReason',
+                           'decision', 'decisionSource', 'rideTimestampMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidRideRecord(incoming());
+
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(rideId) &&
+                         isValidRideRecord(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().decision == existing().decision &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'pickupLocation', 'destination', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(rideId);
+      }
+    }
+  }
+}

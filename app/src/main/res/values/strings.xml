@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">Jhapak</string>
+    <string name="notification_listener_label">Jhapak Ride Alert Assistant</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_settings">Rules</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth -->
+    <string name="auth_headline">Smart Ride Assist for Auto Drivers</string>
+    <string name="auth_subtitle">Evaluate Ola &amp; Uber ride alerts by fare per km, track daily earnings, and stay safe on the road.</string>
+    <string name="auth_security_note">Zero third-party passwords collected. Secured with Google Sign-In.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Driver Cockpit</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="assistant_start">START ASSISTANT</string>
+    <string name="assistant_stop">STOP ASSISTANT</string>
+    <string name="assistant_running_hint">Monitoring permitted ride notifications</string>
+    <string name="assistant_idle_hint">Tap Start Assistant before your shift</string>
+    <string name="listener_enabled">Notification Access Active</string>
+    <string name="listener_disabled">Notification Access Needed</string>
+    <string name="listener_grant_action">Enable</string>
+    <string name="metric_daily_trips">Today\'s Trips</string>
+    <string name="metric_daily_earnings">Today\'s Earnings</string>
+    <string name="metric_accepted">Total Accepted</string>
+    <string name="metric_rejected">Total Rejected</string>
+    <string name="ride_assist_header">Ride Request Assistance</string>
+    <string name="ride_evaluate_button">Evaluate Ride Offer</string>
+    <string name="ride_accept_manual">Manual Accept</string>
+    <string name="ride_reject">Skip / Reject</string>
+    <string name="ride_open_app">Open App</string>
+    <string name="ride_waiting_title">Listening for Ride Requests</string>
+    <string name="ride_waiting_body">Incoming Ola &amp; Uber notifications appear here when notification access is granted, or tap Evaluate Ride Offer to score a trip manually.</string>
+    <string name="compliance_banner">Official API &amp; Notification Assist Mode: Jhapak never bypasses app security or collects partner passwords.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Auto Accept Rules</string>
+    <string name="settings_save">Save Preferences</string>
+    <string name="settings_saved">Preferences saved</string>
+
+    <!-- Reports -->
+    <string name="reports_title">Earnings &amp; Reports</string>
+    <string name="reports_empty_title">No trips recorded yet</string>
+    <string name="reports_empty_body">Accepted and skipped rides will appear here with daily, weekly, and monthly breakdowns.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Driver Profile</string>
+    <string name="profile_save">Save Profile</string>
+    <string name="profile_saved">Profile updated</string>
+    <string name="profile_sign_out">Sign Out</string>
+</resources>

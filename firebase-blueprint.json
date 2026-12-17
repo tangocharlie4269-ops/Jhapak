@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Authenticated driver profile and live assistant/online status for Jhapak.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the driver."
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Driver full name."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Driver contact mobile number."
+        },
+        "vehicleRegNumber": {
+          "type": "string",
+          "description": "Auto rickshaw registration plate number."
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["AUTO_RICKSHAW", "ELECTRIC_AUTO", "CNG_AUTO"],
+          "description": "Type of three-wheeler vehicle."
+        },
+        "platformPreference": {
+          "type": "string",
+          "enum": ["BOTH", "OLA", "UBER"],
+          "description": "Preferred ride-hailing platform."
+        },
+        "assistantActive": {
+          "type": "boolean",
+          "description": "Whether the ride assistant is currently started."
+        },
+        "onlineStatus": {
+          "type": "boolean",
+          "description": "Whether the driver is marked online for rides."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "driverName",
+        "mobileNumber",
+        "vehicleRegNumber",
+        "vehicleType",
+        "platformPreference",
+        "assistantActive",
+        "onlineStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AutoAcceptSettings": {
+      "title": "AutoAcceptSettings",
+      "description": "Driver ride filtering, fare threshold, working hours, and area preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the driver."
+        },
+        "autoAcceptEnabled": {
+          "type": "boolean",
+          "description": "Whether auto-accept / high-priority assist mode is enabled."
+        },
+        "minimumFare": {
+          "type": "number",
+          "description": "Minimum acceptable ride fare in currency units."
+        },
+        "maxPickupDistanceKm": {
+          "type": "number",
+          "description": "Maximum pickup distance in kilometers."
+        },
+        "minEarningsPerKm": {
+          "type": "number",
+          "description": "Minimum earnings per kilometer threshold."
+        },
+        "preferredAreas": {
+          "type": "array",
+          "description": "Bounded list of preferred operating zones or localities (max 15)."
+        },
+        "workStartHour": {
+          "type": "integer",
+          "description": "Shift start hour (0-23)."
+        },
+        "workStartMinute": {
+          "type": "integer",
+          "description": "Shift start minute (0-59)."
+        },
+        "workEndHour": {
+          "type": "integer",
+          "description": "Shift end hour (0-23)."
+        },
+        "workEndMinute": {
+          "type": "integer",
+          "description": "Shift end minute (0-59)."
+        },
+        "platformFilter": {
+          "type": "string",
+          "enum": ["BOTH", "OLA", "UBER"],
+          "description": "Filter incoming ride alerts by platform."
+        },
+        "minTripDistanceKm": {
+          "type": "number",
+          "description": "Minimum trip distance in kilometers."
+        },
+        "avoidShortTrips": {
+          "type": "boolean",
+          "description": "Whether to flag trips below minimum trip distance."
+        },
+        "voiceAlertsEnabled": {
+          "type": "boolean",
+          "description": "Whether to announce ride recommendations using TextToSpeech."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "autoAcceptEnabled",
+        "minimumFare",
+        "maxPickupDistanceKm",
+        "minEarningsPerKm",
+        "preferredAreas",
+        "workStartHour",
+        "workStartMinute",
+        "workEndHour",
+        "workEndMinute",
+        "platformFilter",
+        "minTripDistanceKm",
+        "avoidShortTrips",
+        "voiceAlertsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RideRecord": {
+      "title": "RideRecord",
+      "description": "Evaluated ride request and driver acceptance or rejection decision record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the driver."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["OLA", "UBER", "OTHER"],
+          "description": "Ride-hailing platform source."
+        },
+        "pickupLocation": {
+          "type": "string",
+          "description": "Pickup locality or address."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Drop-off destination."
+        },
+        "estimatedFare": {
+          "type": "number",
+          "description": "Estimated ride fare."
+        },
+        "pickupDistanceKm": {
+          "type": "number",
+          "description": "Distance from driver to pickup point in km."
+        },
+        "tripDistanceKm": {
+          "type": "number",
+          "description": "Estimated trip distance in km."
+        },
+        "earningsPerKm": {
+          "type": "number",
+          "description": "Calculated earnings per kilometer."
+        },
+        "recommended": {
+          "type": "boolean",
+          "description": "Whether the assistant recommended accepting the ride."
+        },
+        "recommendationReason": {
+          "type": "string",
+          "description": "Explanation for the accept or skip recommendation."
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["ACCEPTED", "REJECTED"],
+          "description": "Final driver decision."
+        },
+        "decisionSource": {
+          "type": "string",
+          "enum": ["MANUAL", "AUTHORISED_API", "NOTIFICATION_ASSIST"],
+          "description": "How the decision was executed."
+        },
+        "rideTimestampMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the ride was evaluated."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "platform",
+        "pickupLocation",
+        "destination",
+        "estimatedFare",
+        "pickupDistanceKm",
+        "tripDistanceKm",
+        "earningsPerKm",
+        "recommended",
+        "recommendationReason",
+        "decision",
+        "decisionSource",
+        "rideTimestampMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/DriverProfile" },
+      "description": "Driver profile, vehicle registration, and assistant status isolated per user."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AutoAcceptSettings" },
+      "description": "Driver auto-accept filter rules and working hours preferences."
+    },
+    "/users/{userId}/rides/{rideId}": {
+      "schema": { "$ref": "#/entities/RideRecord" },
+      "description": "Logged ride decisions and earnings history for reports."
+    }
+  }
+}

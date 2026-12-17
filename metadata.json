@@ -1,0 +1,6 @@
+{
+  "name": "Jhapak",
+  "description": "Driver assistance app for auto drivers to monitor ride requests, evaluate fare per km, manage preferences, and track earnings reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
